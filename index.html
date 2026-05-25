@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>CARDS 211 | 211 team</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100vh; overflow-x: hidden; font-family: 'Cinzel', 'Cormorant Garamond', 'Times New Roman', serif; background: #030308; }
+    body { display: flex; align-items: center; justify-content: center; }
+    .app { width: 100%; max-width: 100%; min-height: 100vh; background: #050510; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
+    .stars-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+    .star { position: absolute; background: rgba(180,170,150,0.4); border-radius: 50%; animation: twinkle infinite alternate ease-in-out; }
+    @keyframes twinkle { 0% { opacity:0.15; transform:scale(0.8); } 100% { opacity:0.5; transform:scale(1.2); } }
+    .fog-layer { position: fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1; opacity:0.08; background: radial-gradient(ellipse at 50% 50%, rgba(20,15,30,0.3) 0%, transparent 70%); }
+    .cobweb { position:fixed; pointer-events:none; z-index:2; opacity:0.12; }
+    .cobweb-top-left { top:0;left:0;width:100px;height:100px;border-right:1px dashed rgba(120,100,80,0.15);border-bottom:1px dashed rgba(120,100,80,0.15); }
+    .cobweb-top-right { top:0;right:0;width:100px;height:100px;border-left:1px dashed rgba(120,100,80,0.15);border-bottom:1px dashed rgba(120,100,80,0.15); }
+
+    .intro-overlay { position:fixed;top:0;left:0;width:100%;height:100%;background:#030308; z-index:1000;display:flex;align-items:center;justify-content:center;flex-direction:column; animation:introFadeOut 0.6s ease-in-out 3s forwards;pointer-events:all; }
+    .intro-logo { font-size:clamp(3rem,12vw,5rem);font-weight:700;letter-spacing:0.6rem;color:#8a7a5e;text-shadow:0 0 30px #2a1e10;font-family:'Cinzel',serif;margin-bottom:0.5rem; }
+    .intro-sub { color:#5a4a36;font-size:1rem;letter-spacing:0.4rem;text-transform:uppercase;font-family:'Cinzel',serif; }
+    @keyframes introFadeOut { 0%{opacity:1;visibility:visible} 100%{opacity:0;visibility:hidden} }
+
+    .top-bar { position:sticky;top:0;width:100%;background:rgba(5,5,12,0.95);backdrop-filter:blur(20px); border-bottom:1px solid #1a1a24;display:flex;align-items:center;justify-content:space-between; padding:0.7rem 1.5rem;z-index:100; }
+    .logo-sm { font-size:1.2rem;font-weight:600;color:#8a7a5e;letter-spacing:0.15rem;font-family:'Cinzel',serif; }
+    .btn { background:transparent;border:1px solid #2a2a34;color:#8a8a7a;padding:0.4rem 1rem;cursor:pointer;font-family:'Cinzel',serif;font-size:0.85rem;letter-spacing:0.05rem;transition:0.3s; white-space:nowrap; border-radius:2px; }
+    .btn:hover { background:#1a1a24;border-color:#5a5a4a;color:#c0b8a0; }
+    .btn.active { background:#1a1a24;border-color:#8a7a5e;color:#d4c4a4; }
+    .btn.small { padding:0.3rem 0.6rem; font-size:0.75rem; }
+    .burger-btn { background:transparent;border:1px solid #2a2a34;color:#8a8a7a;font-size:1.5rem;cursor:pointer;padding:0.3rem 0.6rem;line-height:1; }
+
+    .side-panel { position:fixed;top:0;right:-320px;width:300px;height:100vh;background:rgba(5,5,12,0.98); backdrop-filter:blur(30px);border-left:1px solid #1a1a24;z-index:200;transition:right 0.4s; display:flex;flex-direction:column;padding:2rem 1.5rem; }
+    .side-panel.open { right:0; }
+    .side-panel-close { align-self:flex-end;background:transparent;border:none;color:#8a8a7a;font-size:1.5rem;cursor:pointer;margin-bottom:1.5rem; }
+    .side-nav-item { background:transparent;border:none;color:#8a8a7a;font-size:1rem;cursor:pointer;padding:0.9rem 0.5rem;border-bottom:1px solid #1a1a24;text-align:left;font-family:'Cinzel',serif;letter-spacing:0.05rem;transition:0.2s; }
+    .side-nav-item:hover { color:#c0b8a0;padding-left:0.8rem; }
+    .overlay-bg { position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:150;visibility:hidden;opacity:0; }
+    .overlay-bg.active { visibility:visible;opacity:1; }
+
+    .page-wrapper { flex:1;position:relative;z-index:5;width:100%; }
+    .page { width:100%;padding:2rem 1rem;display:none;flex-direction:column;align-items:center;opacity:0;transition:opacity 0.35s ease,transform 0.35s ease;transform:translateX(30px); }
+    .page.active { display:flex;opacity:1;transform:translateX(0); }
+
+    .hero { text-align:center;padding:2rem 1rem;width:100%;max-width:500px;margin:0 auto; }
+    .hero-title { font-size:clamp(2rem,8vw,2.8rem);font-weight:700;letter-spacing:0.4rem;color:#8a7a5e;margin-bottom:0.5rem;font-family:'Cinzel',serif; }
+    .hero-stats { display:flex;gap:2rem;justify-content:center;flex-wrap:wrap;margin:1.5rem 0; }
+    .hero-stat { text-align:center; }
+    .hero-stat .val { font-size:1.8rem;color:#8a7a5e;font-family:'Cinzel',serif; }
+    .hero-stat .lbl { font-size:0.8rem;color:#5a4a36; }
+    .blood-signature { font-family:'Cinzel',serif;font-size:0.9rem;color:#4a2020;text-shadow:0 0 10px #2a0000;letter-spacing:0.2rem;margin-top:1.5rem; }
+    .info-box { background:#0a0a14;border:1px solid #2a2a34;padding:1rem;text-align:center;margin:1rem auto;width:100%;max-width:400px; }
+
+    .cards-grid { display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;width:100%; }
+    .card { background:#0a0a14;border:1px solid #1a1a24;padding:1.2rem;width:160px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:all 0.35s;position:relative;box-shadow:0 4px 15px rgba(0,0,0,0.4); }
+    .card:hover { transform:translateY(-5px);box-shadow:0 12px 30px rgba(0,0,0,0.6);border-color:#5a5a4a; }
+    .card-avatar { width:60px;height:60px;background:#0a0a14;border:1px solid #2a2a34;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#8a7a5e;margin-bottom:0.6rem;font-family:'Cinzel',serif; }
+    .card-name { font-size:1rem;color:#b8b0a0;font-family:'Cinzel',serif;text-align:center; }
+    .card-rarity { font-size:0.65rem;margin-top:0.2rem; }
+    .card-rarity.common { color:#888; } .card-rarity.rare { color:#48f; } .card-rarity.epic { color:#a4f; } .card-rarity.legendary { color:#fa0; } .card-rarity.mythic { color:#f44; }
+    .card-price { color:#6a6a4a;font-size:0.75rem;margin-top:0.2rem; }
+
+    .section-title { font-size:1.5rem;color:#8a7a5e;text-align:center;margin-bottom:1.5rem;font-family:'Cinzel',serif;letter-spacing:0.15rem; }
+    .table { width:100%;border-collapse:collapse;max-width:600px;margin:0 auto; }
+    .table th,.table td { padding:0.5rem;border:1px solid #1a1a24;text-align:left;font-size:0.8rem;color:#8a8a7a; }
+    .table th { background:#0a0a14;color:#b8b0a0; }
+    .unavailable { color:#5a4a36;text-align:center;padding:2rem;font-family:'Cinzel',serif;width:100%;max-width:400px;margin:0 auto; }
+    .toast { position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0a0a14;border:1px solid #2a2a34;color:#b8b0a0;padding:0.6rem 1.2rem;z-index:500;font-family:'Cinzel',serif;animation:fadeIn 0.3s;font-size:0.85rem; }
+    @keyframes fadeIn { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+    .filter-row { display:flex;gap:0.5rem;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap;width:100%;max-width:500px;margin-left:auto;margin-right:auto; }
+
+    @media(max-width:768px){
+      .page{padding:1rem;}
+      .card{width:140px;padding:0.8rem;}
+      .card-avatar{width:50px;height:50px;font-size:1.5rem;}
+      .card-name{font-size:0.9rem;}
+      .hero{padding:1rem 0.5rem;}
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="app" id="appRoot">
+  <div class="stars-container" id="starsContainer"></div>
+  <div class="fog-layer"></div>
+  <div class="cobweb cobweb-top-left"></div>
+  <div class="cobweb cobweb-top-right"></div>
+
+  <div class="intro-overlay" id="introOverlay">
+    <div class="intro-logo">CARDS 211</div>
+    <div class="intro-sub">211 team</div>
+  </div>
+
+  <div class="top-bar">
+    <div class="logo-sm">CARDS 211</div>
+    <button class="burger-btn" id="burgerBtn">☰</button>
+  </div>
+
+  <div class="side-panel" id="sidePanel">
+    <button class="side-panel-close" id="sidePanelClose">✕</button>
+    <button class="side-nav-item nav-btn" data-page="home">◈ Главная</button>
+    <button class="side-nav-item nav-btn" data-page="catalog">◈ Каталог</button>
+    <button class="side-nav-item nav-btn" data-page="cases">◈ Кейсы</button>
+    <button class="side-nav-item nav-btn" data-page="leaders">◈ Лидеры</button>
+    <button class="side-nav-item nav-btn" data-page="chat">◈ Чат</button>
+    <button class="side-nav-item nav-btn" data-page="profile">◈ Профиль</button>
+  </div>
+  <div class="overlay-bg" id="overlayBg"></div>
+
+  <div class="page-wrapper">
+    <!-- ГЛАВНАЯ -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-title">CARDS 211</div>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="val" id="totalCardsStat">0</div><div class="lbl">Карт</div></div>
+          <div class="hero-stat"><div class="val" id="onlineCount">0</div><div class="lbl">Онлайн</div></div>
+        </div>
+        <div class="info-box" id="dailyBonus">
+          <p style="color:#b8b0a0;">🎁 Ежедневный бонус: <b>35 токенов</b></p>
+          <button class="btn small" style="margin-top:0.5rem;">Забрать</button>
+        </div>
+        <div class="info-box" id="votingBox">
+          <p style="color:#b8b0a0;">🗳 Голосование недели</p>
+          <p style="color:#5a4a36;font-size:0.8rem;">Кто получит Rare карту?</p>
+          <div style="display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;margin-top:0.5rem;">
+            <button class="btn small">Витя</button>
+            <button class="btn small">Катя</button>
+            <button class="btn small">Макс</button>
+            <button class="btn small">Лера</button>
+            <button class="btn small">Денис</button>
+          </div>
+        </div>
+        <div class="blood-signature">211 team</div>
+      </div>
+    </div>
+
+    <!-- КАТАЛОГ -->
+    <div class="page" id="page-catalog">
+      <div class="section-title">Каталог</div>
+      <div class="filter-row" id="rarityFilter">
+        <button class="btn small active" data-rarity="all">Все</button>
+        <button class="btn small" data-rarity="common">Обычные</button>
+        <button class="btn small" data-rarity="rare">Редкие</button>
+        <button class="btn small" data-rarity="epic">Эпические</button>
+        <button class="btn small" data-rarity="legendary">Легендарные</button>
+        <button class="btn small" data-rarity="mythic">Мифические</button>
+      </div>
+      <div class="cards-grid" id="catalogGrid"></div>
+    </div>
+
+    <!-- КЕЙСЫ -->
+    <div class="page" id="page-cases">
+      <div class="section-title">Кейсы</div>
+      <div class="cards-grid" id="casesGrid"></div>
+    </div>
+
+    <!-- ЛИДЕРЫ -->
+    <div class="page" id="page-leaders">
+      <div class="section-title">Лидеры</div>
+      <table class="table"><thead><tr><th>#</th><th>Игрок</th><th>Карт</th><th>Очки</th></tr></thead><tbody id="leaderboardBody"><tr><td colspan="4" style="text-align:center;color:#5a4a36;">Нет данных</td></tr></tbody></table>
+    </div>
+
+    <!-- ЧАТ -->
+    <div class="page" id="page-chat">
+      <div class="section-title">Чат</div>
+      <div class="unavailable">💬 Чат будет доступен после регистрации</div>
+    </div>
+
+    <!-- ПРОФИЛЬ -->
+    <div class="page" id="page-profile">
+      <div class="section-title">Профиль</div>
+      <div class="unavailable">👤 Профиль будет доступен после регистрации</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const rarityPrices = { common:[20,60], rare:[50,150], epic:[150,500], legendary:[500,2000], mythic:[2000,10000] };
+const rarityList = ['common','common','common','common','common','common','common','rare','rare','rare','rare','epic','epic','legendary','mythic'];
+function genCards(n, startId) {
+  const a = [];
+  for(let i=1;i<=n;i++){
+    const r = rarityList[Math.floor(Math.random()*rarityList.length)];
+    const [min,max] = rarityPrices[r];
+    a.push({ id:startId+i, name:`Test ${String(i).padStart(3,'0')}`, rarity:r, price:Math.floor(Math.random()*(max-min+1))+min, exclusive:Math.random()<0.05, available:true });
+  }
+  return a;
+}
+let allCards = genCards(100, 0);
+
+const cases = [
+  { type:'Базовый', price:150, ch:{ common:82, rare:14, epic:3.5, legendary:0.5, mythic:0 } },
+  { type:'Продвинутый', price:750, ch:{ common:55, rare:30, epic:11, legendary:3.5, mythic:0.5 } },
+  { type:'Элитный', price:2000, ch:{ common:25, rare:37, epic:25, legendary:10, mythic:1 } },
+  { type:'Императорский', price:5000, ch:{ common:0, rare:25, epic:38, legendary:28, mythic:1 } }
+];
+
+let curRarity = 'all', currentPage = 'home', isTransitioning = false;
+
+const sc = document.getElementById('starsContainer');
+for(let i=0;i<35;i++){const s=document.createElement('div');s.className='star';const sz=Math.random()*2+0.5;s.style.width=sz+'px';s.style.height=sz+'px';s.style.top=Math.random()*100+'%';s.style.left=Math.random()*100+'%';s.style.animationDuration=(Math.random()*6+4)+'s';s.style.animationDelay=Math.random()*4+'s';sc.appendChild(s);}
+
+document.getElementById('totalCardsStat').textContent = allCards.length;
+document.getElementById('onlineCount').textContent = Math.floor(Math.random()*20)+5;
+
+function showPage(name) {
+  if (isTransitioning || currentPage === name) return;
+  isTransitioning = true;
+  const oldPage = document.getElementById('page-' + currentPage);
+  const newPage = document.getElementById('page-' + name);
+  if (!newPage) { isTransitioning = false; return; }
+
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtns = document.querySelectorAll(`.nav-btn[data-page="${name}"]`);
+  navBtns.forEach(b => b.classList.add('active'));
+
+  if (oldPage) { oldPage.style.opacity = '0'; oldPage.style.transform = 'translateX(-20px)'; }
+  setTimeout(() => {
+    document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.style.opacity = ''; p.style.transform = ''; });
+    newPage.classList.add('active');
+    newPage.style.opacity = '0'; newPage.style.transform = 'translateX(20px)';
+    requestAnimationFrame(() => { newPage.style.opacity = '1'; newPage.style.transform = 'translateX(0)'; });
+    currentPage = name; isTransitioning = false;
+    if(name==='catalog') renderCatalog();
+    if(name==='cases') renderCases();
+    if(name==='leaders') renderLeaders();
+  }, 350);
+}
+
+document.querySelectorAll('.nav-btn').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    showPage(el.dataset.page);
+    document.getElementById('sidePanel').classList.remove('open');
+    document.getElementById('overlayBg').classList.remove('active');
+  });
+});
+
+const sp=document.getElementById('sidePanel'), ob=document.getElementById('overlayBg');
+document.getElementById('burgerBtn').addEventListener('click',()=>{sp.classList.add('open');ob.classList.add('active');});
+document.getElementById('sidePanelClose').addEventListener('click',()=>{sp.classList.remove('open');ob.classList.remove('active');});
+ob.addEventListener('click',()=>{sp.classList.remove('open');ob.classList.remove('active');});
+
+function renderCatalog(){
+  const grid = document.getElementById('catalogGrid');
+  let f = allCards;
+  if(curRarity!=='all') f = f.filter(c=>c.rarity===curRarity);
+  grid.innerHTML = f.map(c=>`
+    <div class="card ${c.rarity}">
+      <div class="card-avatar">${c.name.charAt(0)}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-rarity ${c.rarity}">${rarLabel(c.rarity)}${c.exclusive?' ★':''}</div>
+      <div class="card-price">${c.price} токенов</div>
+    </div>
+  `).join('');
+}
+function rarLabel(r){return {common:'Обычная',rare:'Редкая',epic:'Эпическая',legendary:'Легендарная',mythic:'Мифическая'}[r]||r;}
+
+document.getElementById('rarityFilter').addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn) return; e.stopPropagation();
+  document.querySelectorAll('#rarityFilter button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); curRarity = btn.dataset.rarity; renderCatalog();
+});
+
+function renderCases(){
+  document.getElementById('casesGrid').innerHTML = cases.map(c=>`
+    <div class="card" style="width:180px;cursor:pointer;">
+      <h3 style="color:#b8b0a0;font-family:'Cinzel',serif;font-size:0.9rem;">${c.type}</h3>
+      <div style="color:#8a7a40;font-size:1.2rem;margin:0.3rem 0;">${c.price} токенов</div>
+      <div style="color:#5a4a36;font-size:0.65rem;">Leg: ${c.ch.legendary}% | Myth: ${c.ch.mythic}%</div>
+    </div>
+  `).join('');
+}
+
+function renderLeaders(){
+  document.getElementById('leaderboardBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#5a4a36;">Нет данных</td></tr>';
+}
+
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2500);}
+
+renderCatalog();
+renderCases();
+
+const introEl = document.getElementById('introOverlay');
+introEl.addEventListener('animationend', () => { introEl.style.display = 'none'; });
+setTimeout(() => { if (introEl.style.display !== 'none') introEl.style.display = 'none'; }, 3500);
+
+setInterval(() => { document.getElementById('onlineCount').textContent = Math.floor(Math.random()*20)+5; }, 30000);
+</script>
+</body>
+</html>
